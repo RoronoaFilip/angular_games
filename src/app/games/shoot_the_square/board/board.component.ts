@@ -4,10 +4,12 @@ import { Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
 import { MenuComponent } from '../../shared/components/menu/menu.component';
 import { KeyClickService } from '../../shared/services/key-click.service';
+import { SpaceAudioService } from '../services/space-audio.service';
 import { gameOver, incrementScore, resetScore } from '../../shared/state/shared-actions';
 import { isGameOver, isPaused, score } from '../../shared/state/shared-selectors';
 
 type ContactKind = 'asteroid' | 'fighter';
+type PowerUpKind = 'spread' | 'rapid' | 'shield' | 'repair';
 
 interface SpaceContact {
   x: number;
@@ -30,6 +32,7 @@ interface Shot {
   vy: number;
   radius: number;
   hostile: boolean;
+  color: string;
 }
 
 interface Particle {
@@ -51,6 +54,25 @@ interface Star {
   alpha: number;
 }
 
+interface PowerUp {
+  x: number;
+  y: number;
+  kind: PowerUpKind;
+  radius: number;
+  vy: number;
+  rotation: number;
+  life: number;
+}
+
+interface Boss {
+  x: number;
+  y: number;
+  health: number;
+  maxHealth: number;
+  fireTimer: number;
+  movementPhase: number;
+}
+
 @Component({
   selector: 'app-board',
   standalone: true,
@@ -66,24 +88,33 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
   store = inject(Store);
   zone = inject(NgZone);
   keyClickService = inject(KeyClickService);
+  audio = inject(SpaceAudioService);
 
   isPaused$!: Observable<boolean>;
   isGameOver$!: Observable<boolean>;
   scoreValue = 0;
   lives = 3;
   kills = 0;
+  soundEnabled = true;
+  weaponMode: 'standard' | 'spread' | 'rapid' = 'standard';
+  shieldActive = false;
+  boss: Boss | null = null;
 
   private readonly subscriptions: Subscription[] = [];
   private readonly resizeHandler = () => this.resizeCanvas();
   private readonly player = { x: 0, y: 0, targetX: 0, targetY: 0, radius: 16, invulnerable: 0 };
   private contacts: SpaceContact[] = [];
   private shots: Shot[] = [];
+  private powerUps: PowerUp[] = [];
   private particles: Particle[] = [];
   private stars: Star[] = [];
   private frameId = 0;
   private lastFrameTime = 0;
   private spawnTimer = 0.6;
   private firingTimer = 0;
+  private weaponTimer = 0;
+  private shieldTimer = 0;
+  private bossSpawnWave = 0;
   private isFiring = false;
   private isPaused = false;
   private gameHasEnded = false;
@@ -93,8 +124,14 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
     return Math.floor(this.kills / 8) + 1;
   }
 
+  get weaponLabel(): string {
+    return this.weaponMode === 'spread' ? 'SPREAD SHOT'
+      : this.weaponMode === 'rapid' ? 'RAPID FIRE' : 'TWIN LASER';
+  }
+
   ngOnInit(): void {
     this.ctx = this.canvas.nativeElement.getContext('2d')!;
+    this.soundEnabled = this.audio.enabled;
     this.store.dispatch(resetScore());
     this.isPaused$ = this.store.select(isPaused);
     this.isGameOver$ = this.store.select(isGameOver);
@@ -146,6 +183,7 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   startFiring(event: PointerEvent): void {
     event.preventDefault();
+    this.audio.prime();
     this.movePlane(event);
     this.isFiring = true;
     this.canvas.nativeElement.focus({ preventScroll: true });
@@ -159,8 +197,13 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
   onCanvasKeyDown(event: KeyboardEvent): void {
     if (event.code === 'Space' || event.key === 'Enter') {
       event.preventDefault();
+      this.audio.prime();
       this.isFiring = true;
     }
+  }
+
+  toggleSound(): void {
+    this.soundEnabled = this.audio.toggle();
   }
 
   onCanvasKeyUp(event: KeyboardEvent): void {
@@ -206,6 +249,14 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
     this.player.x += (this.player.targetX - this.player.x) * follow;
     this.player.y += (this.player.targetY - this.player.y) * follow;
     this.player.invulnerable = Math.max(0, this.player.invulnerable - delta);
+    this.weaponTimer = Math.max(0, this.weaponTimer - delta);
+    this.shieldTimer = Math.max(0, this.shieldTimer - delta);
+    if (this.weaponTimer === 0 && this.weaponMode !== 'standard') {
+      this.zone.run(() => this.weaponMode = 'standard');
+    }
+    if (this.shieldTimer === 0 && this.shieldActive) {
+      this.zone.run(() => this.shieldActive = false);
+    }
 
     this.stars.forEach(star => {
       star.y += star.speed * delta;
@@ -215,17 +266,22 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
     this.firingTimer -= delta;
     if (this.isFiring && this.firingTimer <= 0) {
       this.firePlayerShot();
-      this.firingTimer = 0.16;
+      this.firingTimer = this.weaponMode === 'rapid' ? 0.075 : 0.16;
     }
 
     this.spawnTimer -= delta;
+    if (!this.boss && this.wave >= 3 && this.wave % 3 === 0 && this.bossSpawnWave !== this.wave) {
+      this.spawnBoss();
+    }
     if (this.spawnTimer <= 0) {
       this.spawnContact();
       this.spawnTimer = Math.max(0.28, 1.05 - this.wave * 0.07) + Math.random() * 0.42;
     }
 
     this.updateContacts(delta, width, height);
+    this.updateBoss(delta, width);
     this.updateShots(delta, width, height);
+    this.updatePowerUps(delta, height);
     this.updateParticles(delta);
   }
 
@@ -244,10 +300,84 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
       vy: speed,
       rotation: Math.random() * Math.PI * 2,
       spin: (Math.random() - 0.5) * 1.8,
-      health: kind === 'asteroid' && radius > 19 ? 2 : 1,
+      health: kind === 'asteroid' && radius > 19 ? 2 : kind === 'fighter' && this.wave >= 4 ? 2 : 1,
       fireTimer: 0.8 + Math.random() * 1.2,
       shape: Array.from({ length: 9 }, () => 0.76 + Math.random() * 0.3),
     });
+  }
+
+  private spawnBoss(): void {
+    this.bossSpawnWave = this.wave;
+    const maxHealth = 28 + this.wave * 5;
+    this.boss = { x: this.canvas.nativeElement.width / 2, y: 82, health: maxHealth, maxHealth, fireTimer: .8, movementPhase: 0 };
+    this.createBurst(this.boss.x, this.boss.y, '#ff3f9f', 24);
+    this.audio.play('boss');
+  }
+
+  private updateBoss(delta: number, width: number): void {
+    if (!this.boss) return;
+    this.boss.movementPhase += delta;
+    this.boss.x = width / 2 + Math.sin(this.boss.movementPhase * .58) * Math.max(0, width * .32 - 40);
+    this.boss.y = 82 + Math.sin(this.boss.movementPhase * 1.4) * 13;
+    this.boss.fireTimer -= delta;
+    if (this.boss.fireTimer <= 0) {
+      this.fireBossVolley(this.boss);
+      this.boss.fireTimer = Math.max(.58, 1.25 - this.wave * .055);
+    }
+  }
+
+  private fireBossVolley(boss: Boss): void {
+    const speed = 190 + this.wave * 13;
+    const angles = this.wave >= 6 ? [ -.5, -.25, 0, .25, .5 ] : [ -.38, 0, .38 ];
+    angles.forEach(angle => this.shots.push({
+      x: boss.x + Math.sin(angle) * 34,
+      y: boss.y + 30,
+      vx: Math.sin(angle) * speed,
+      vy: Math.cos(angle) * speed,
+      radius: 5,
+      hostile: true,
+      color: '#ff3f9f',
+    }));
+  }
+
+  private destroyBoss(): void {
+    if (!this.boss) return;
+    const { x, y } = this.boss;
+    this.boss = null;
+    this.createBurst(x, y, '#ff3f9f', 52);
+    this.audio.play('bossDown');
+    this.powerUps.push({ x, y, kind: Math.random() < .5 ? 'spread' : 'shield', radius: 13, vy: 76, rotation: 0, life: 12 });
+    this.zone.run(() => {
+      this.kills += 1;
+      this.store.dispatch(incrementScore({ incrementValue: 250 }));
+    });
+  }
+
+  private maybeDropPowerUp(x: number, y: number, source: ContactKind): void {
+    if (Math.random() > (source === 'fighter' ? .3 : .14)) return;
+    const choices: PowerUpKind[] = this.lives < 3
+      ? [ 'spread', 'rapid', 'shield', 'repair' ]
+      : [ 'spread', 'rapid', 'shield' ];
+    const kind = choices[Math.floor(Math.random() * choices.length)];
+    this.powerUps.push({ x, y, kind, radius: 12, vy: 70 + this.wave * 4, rotation: 0, life: 9 });
+  }
+
+  private splitAsteroid(contact: SpaceContact): void {
+    for (const direction of [ -1, 1 ]) {
+      this.contacts.push({
+        x: contact.x + direction * 11,
+        y: contact.y,
+        radius: 9,
+        kind: 'asteroid',
+        vx: direction * (74 + Math.random() * 32),
+        vy: contact.vy * 1.12,
+        rotation: contact.rotation,
+        spin: direction * 2.2,
+        health: 1,
+        fireTimer: 99,
+        shape: Array.from({ length: 8 }, () => .78 + Math.random() * .28),
+      });
+    }
   }
 
   private updateContacts(delta: number, width: number, height: number): void {
@@ -277,6 +407,10 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.damagePlayer();
       }
     }
+
+    if (this.boss && this.distance(this.boss.x, this.boss.y, this.player.x, this.player.y) < 52) {
+      this.damagePlayer();
+    }
   }
 
   private updateShots(delta: number, width: number, height: number): void {
@@ -298,6 +432,15 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
         continue;
       }
 
+      if (this.boss && this.distance(shot.x, shot.y, this.boss.x, this.boss.y) < 48) {
+        this.shots.splice(index, 1);
+        this.boss.health -= 1;
+        this.createBurst(shot.x, shot.y, '#ff63b1', 3);
+        this.audio.play('hit');
+        if (this.boss.health <= 0) this.destroyBoss();
+        continue;
+      }
+
       const contactIndex = this.contacts.findIndex(contact =>
         this.distance(shot.x, shot.y, contact.x, contact.y) < shot.radius + contact.radius * 0.82);
       if (contactIndex >= 0) {
@@ -305,9 +448,12 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
         this.shots.splice(index, 1);
         contact.health -= 1;
         this.createBurst(shot.x, shot.y, contact.kind === 'fighter' ? '#ff3f9f' : '#ffae57', 3);
+        this.audio.play('hit');
         if (contact.health <= 0) {
           this.contacts.splice(contactIndex, 1);
           this.createBurst(contact.x, contact.y, contact.kind === 'fighter' ? '#ff3f9f' : '#ffae57', 14);
+          this.maybeDropPowerUp(contact.x, contact.y, contact.kind);
+          if (contact.kind === 'asteroid' && contact.radius > 20) this.splitAsteroid(contact);
           this.zone.run(() => {
             this.kills += 1;
             this.store.dispatch(incrementScore({ incrementValue: contact.kind === 'fighter' ? 25 : 10 }));
@@ -327,9 +473,51 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  private updatePowerUps(delta: number, height: number): void {
+    for (let index = this.powerUps.length - 1; index >= 0; index--) {
+      const powerUp = this.powerUps[index];
+      powerUp.y += powerUp.vy * delta;
+      powerUp.rotation += delta * 1.8;
+      powerUp.life -= delta;
+      if (powerUp.y > height + powerUp.radius || powerUp.life <= 0) {
+        this.powerUps.splice(index, 1);
+        continue;
+      }
+      if (this.distance(powerUp.x, powerUp.y, this.player.x, this.player.y) < powerUp.radius + this.player.radius) {
+        this.powerUps.splice(index, 1);
+        this.applyPowerUp(powerUp.kind);
+      }
+    }
+  }
+
+  private applyPowerUp(kind: PowerUpKind): void {
+    const color = this.powerUpColor(kind);
+    this.createBurst(this.player.x, this.player.y, color, 18);
+    this.audio.play('pickup');
+    this.zone.run(() => {
+      if (kind === 'spread' || kind === 'rapid') {
+        this.weaponMode = kind;
+        this.weaponTimer = kind === 'rapid' ? 8 : 10;
+      } else if (kind === 'shield') {
+        this.shieldTimer = 7;
+        this.shieldActive = true;
+      } else {
+        this.lives = Math.min(3, this.lives + 1);
+      }
+    });
+  }
+
   private firePlayerShot(): void {
-    this.shots.push({ x: this.player.x - 6, y: this.player.y - 13, vx: -14, vy: -590, radius: 3, hostile: false });
-    this.shots.push({ x: this.player.x + 6, y: this.player.y - 13, vx: 14, vy: -590, radius: 3, hostile: false });
+    const color = this.weaponMode === 'rapid' ? '#c7ff38' : '#55f2ff';
+    if (this.weaponMode === 'spread') {
+      for (const [ vx, vy ] of [ [ -165, -560 ], [ 0, -610 ], [ 165, -560 ] ]) {
+        this.shots.push({ x: this.player.x, y: this.player.y - 13, vx, vy, radius: 3, hostile: false, color });
+      }
+    } else {
+      this.shots.push({ x: this.player.x - 6, y: this.player.y - 13, vx: -14, vy: -590, radius: 3, hostile: false, color });
+      this.shots.push({ x: this.player.x + 6, y: this.player.y - 13, vx: 14, vy: -590, radius: 3, hostile: false, color });
+    }
+    this.audio.play('fire');
   }
 
   private fireHostileShot(contact: SpaceContact): void {
@@ -337,14 +525,23 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
     const dy = this.player.y - contact.y;
     const length = Math.hypot(dx, dy) || 1;
     const speed = 205 + this.wave * 8;
-    this.shots.push({ x: contact.x, y: contact.y + contact.radius, vx: dx / length * speed, vy: dy / length * speed, radius: 4, hostile: true });
+    this.shots.push({ x: contact.x, y: contact.y + contact.radius, vx: dx / length * speed, vy: dy / length * speed, radius: 4, hostile: true, color: '#ff7138' });
   }
 
   private damagePlayer(): void {
     if (this.player.invulnerable > 0 || this.gameHasEnded) return;
+    if (this.shieldTimer > 0) {
+      this.shieldTimer = 0;
+      this.player.invulnerable = .78;
+      this.createBurst(this.player.x, this.player.y, '#55f2ff', 18);
+      this.audio.play('hit');
+      this.zone.run(() => this.shieldActive = false);
+      return;
+    }
     this.player.invulnerable = 1.05;
     const remainingLives = Math.max(0, this.lives - 1);
     this.createBurst(this.player.x, this.player.y, '#ff7138', 12);
+    this.audio.play('damage');
 
     this.zone.run(() => {
       this.lives = remainingLives;
@@ -390,6 +587,8 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
     ctx.globalAlpha = 1;
 
     this.contacts.forEach(contact => this.drawContact(contact));
+    this.powerUps.forEach(powerUp => this.drawPowerUp(powerUp));
+    if (this.boss) this.drawBoss(this.boss);
     this.shots.forEach(shot => this.drawShot(shot));
     this.particles.forEach(particle => this.drawParticle(particle));
     this.drawPlayer();
@@ -442,12 +641,105 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
       ctx.fillRect(-2, -contact.radius * .38, 4, 8);
     }
 
+    if (contact.kind === 'fighter' && contact.health > 1) {
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ff3f9f';
+      for (let point = 0; point < contact.health; point++) {
+        ctx.fillRect(-contact.health * 3 + point * 7, contact.radius + 3, 5, 2);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  private drawBoss(boss: Boss): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(boss.x, boss.y);
+    ctx.shadowColor = '#ff3f9f';
+    ctx.shadowBlur = 28;
+    ctx.beginPath();
+    ctx.moveTo(0, 40);
+    ctx.lineTo(-27, 24);
+    ctx.lineTo(-56, 35);
+    ctx.lineTo(-47, 5);
+    ctx.lineTo(-70, -18);
+    ctx.lineTo(-34, -9);
+    ctx.lineTo(-23, -31);
+    ctx.lineTo(0, -39);
+    ctx.lineTo(23, -31);
+    ctx.lineTo(34, -9);
+    ctx.lineTo(70, -18);
+    ctx.lineTo(47, 5);
+    ctx.lineTo(56, 35);
+    ctx.lineTo(27, 24);
+    ctx.closePath();
+    const armor = ctx.createLinearGradient(-68, 0, 68, 0);
+    armor.addColorStop(0, '#4b1639');
+    armor.addColorStop(.5, '#a52168');
+    armor.addColorStop(1, '#4b1639');
+    ctx.fillStyle = armor;
+    ctx.strokeStyle = '#ff69bb';
+    ctx.lineWidth = 2;
+    ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 13;
+    ctx.fillStyle = '#ffe1f2';
+    ctx.fillRect(-3, -17, 6, 23);
+    ctx.fillStyle = '#ff7138';
+    ctx.fillRect(-48, 8, 8, 4);
+    ctx.fillRect(40, 8, 8, 4);
+    ctx.restore();
+
+    const barWidth = 150;
+    const left = boss.x - barWidth / 2;
+    const top = boss.y + 48;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.7)';
+    ctx.fillRect(left, top, barWidth, 7);
+    ctx.fillStyle = '#ff3f9f';
+    ctx.shadowColor = '#ff3f9f';
+    ctx.shadowBlur = 10;
+    ctx.fillRect(left, top, barWidth * (boss.health / boss.maxHealth), 7);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#ffe1f2';
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('COMMAND SHIP', boss.x, top - 5);
+    ctx.restore();
+  }
+
+  private drawPowerUp(powerUp: PowerUp): void {
+    const ctx = this.ctx;
+    const color = this.powerUpColor(powerUp.kind);
+    ctx.save();
+    ctx.translate(powerUp.x, powerUp.y);
+    ctx.rotate(powerUp.rotation);
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 20;
+    ctx.beginPath();
+    ctx.moveTo(0, -powerUp.radius);
+    ctx.lineTo(powerUp.radius, 0);
+    ctx.lineTo(0, powerUp.radius);
+    ctx.lineTo(-powerUp.radius, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#11131a';
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.rotate(-powerUp.rotation);
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(this.powerUpGlyph(powerUp.kind), 0, 1);
     ctx.restore();
   }
 
   private drawShot(shot: Shot): void {
     const ctx = this.ctx;
-    const color = shot.hostile ? '#ff7138' : '#55f2ff';
+    const color = shot.color;
     ctx.save();
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
@@ -513,7 +805,24 @@ export class BoardComponent implements OnInit, AfterViewInit, OnDestroy {
     ctx.shadowBlur = 7;
     ctx.fillStyle = '#5bf3ff';
     ctx.beginPath(); ctx.ellipse(0, -3, 3.2, 7, 0, 0, Math.PI * 2); ctx.fill();
+    if (this.shieldTimer > 0) {
+      ctx.strokeStyle = 'rgba(85,242,255,.9)';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = '#55f2ff';
+      ctx.shadowBlur = 17;
+      ctx.beginPath(); ctx.arc(0, 0, 27 + Math.sin(performance.now() / 170) * 2, 0, Math.PI * 2); ctx.stroke();
+    }
     ctx.restore();
+  }
+
+  private powerUpColor(kind: PowerUpKind): string {
+    return kind === 'spread' ? '#55f2ff'
+      : kind === 'rapid' ? '#c7ff38'
+        : kind === 'shield' ? '#6d8dff' : '#ff63b1';
+  }
+
+  private powerUpGlyph(kind: PowerUpKind): string {
+    return kind === 'spread' ? 'S' : kind === 'rapid' ? 'R' : kind === 'shield' ? 'D' : '+';
   }
 
   private resizeCanvas(): void {
