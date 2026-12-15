@@ -1,50 +1,127 @@
-$font-stack: 'Arial, sans-serif';
-$primary-color: #A0A;
-$secondary-color: #2ec36d;
-$text-color: #333;
-$background-color: #f9f9f9;
-$link-color: $primary-color;
-$link-hover-color: darken($primary-color, 10%);
-$border-radius: 5px;
-$food-color: #f00;
-$snake-color: #369e06;
-$wall-color: #3e0a63;
-$board-color: #f0f0f0;
+$font-stack: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$primary-color: #18251f;
+$secondary-color: #65756d;
+$text-color: #18251f;
+$background-color: #f3f5ef;
+$link-color: #345b44;
+$link-hover-color: #274835;
+$border-radius: 12px;
+$food-color: #f2ad4b;
+$snake-color: #c7ef4b;
+$wall-color: #345b44;
+$board-color: #19251f;
+
+:root {
+  color-scheme: dark;
+  --page: #070a0e;
+  --ink: #f3f7f4;
+  --muted: #a4b0ba;
+  --line: rgba(192,225,230,.16);
+  --accent: #c7ff38;
+  --accent-dark: #15220b;
+  --panel: #0e141b;
+  --game-bg: #070a0e;
+  --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: Impact, Haettenschweiler, 'Arial Narrow Bold', 'Ubuntu Sans', sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body { min-height: 100%; }
 
 body {
-  max-width: 100vw;
-  min-height: 50vh;
   margin: 0;
-  background-color: var(--background-color);
-  font-family: 'Anton', sans-serif;
+  max-width: 100%;
+  color: var(--ink);
+  background: var(--page);
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
 }
 
-.snake {
-  background-color: $snake-color;
-  border: 0.25vmin solid black;
-  transition: all .3ms ease-in;
+button, a { touch-action: manipulation; }
+
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid #8dac30;
+  outline-offset: 3px;
 }
 
-.food {
-  border-radius: 50%;
-  background-color: $food-color;
-  border: 0.25vmin solid black;
-  transition: all .3ms ease-in;
+button { font: inherit; }
+
+.play-page {
+  --game-accent: #b7ff3c;
+  --game-accent-soft: rgba(183,255,60,.13);
+  color-scheme: dark;
+  min-height: 100vh;
+  padding: 26px max(24px, calc((100vw - 1180px) / 2)) 38px;
+  color: #eef4e8;
+  background: radial-gradient(ellipse at 50% 20%, #14251b 0, #080d0a 58%, #050706 100%);
+}
+.tetris-page { --game-accent: #31e8ff; --game-accent-soft: rgba(49,232,255,.14); background: radial-gradient(ellipse at 50% 20%, #0e1e2b 0, #080b12 58%, #050609 100%); }
+.puzzle-page { --game-accent: #ff4bd8; --game-accent-soft: rgba(255,75,216,.14); background: radial-gradient(ellipse at 50% 20%, #26102a 0, #100811 58%, #070508 100%); }
+.shoot-page { --game-accent: #ff7138; --game-accent-soft: rgba(255,113,56,.15); background: radial-gradient(ellipse at 50% 20%, #2a140d 0, #100907 58%, #070605 100%); }
+.play-header { display: grid; grid-template-columns: 150px 1fr auto; align-items: center; gap: 20px; min-height: 76px; border-bottom: 1px solid color-mix(in srgb, var(--game-accent) 18%, transparent); }
+.play-back { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: #c3cec4; text-decoration: none; font: 12px var(--font-mono); letter-spacing: .08em; }
+.play-back span { color: var(--game-accent); font: 20px var(--font-display); transition: transform .18s ease; }
+.play-back:hover span { transform: translateX(-3px); }
+.play-brand p { margin: 0 0 5px; color: var(--game-accent); font: 11px var(--font-mono); letter-spacing: .12em; text-shadow: 0 0 14px var(--game-accent-soft); }
+.play-brand h1 { margin: 0; color: #f4f6f1; font-family: var(--font-display); font-size: clamp(24px, 3vw, 32px); font-weight: 400; line-height: 1; letter-spacing: .01em; }
+.play-brand h1 span { margin-left: 9px; color: #b3c0b5; font: 12px var(--font-mono); letter-spacing: 0; vertical-align: middle; }
+.key-hint { display: flex; align-items: center; gap: 6px; color: #c1ccc2; font: 11px var(--font-mono); letter-spacing: .04em; }
+.key-hint kbd { display: inline-grid; place-items: center; min-width: 27px; height: 27px; padding: 0 6px; border: 1px solid color-mix(in srgb, var(--game-accent) 35%, transparent); border-radius: 5px; background: var(--game-accent-soft); color: #f2f6f1; font: 10px var(--font-mono); }
+.play-shell { display: grid; grid-template-columns: minmax(0,1fr) 248px; gap: 16px; max-width: 1180px; margin: 28px auto 0; align-items: start; }
+.play-stage { min-width: 0; padding: 15px; border: 1px solid color-mix(in srgb, var(--game-accent) 24%, transparent); border-radius: 14px; background: rgba(4,7,8,.78); box-shadow: 0 0 42px var(--game-accent-soft), 0 24px 70px rgba(0,0,0,.35), inset 0 0 35px rgba(255,255,255,.015); }
+.stage-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 13px; color: #c0ccc1; font: 11px var(--font-mono); letter-spacing: .08em; }
+.stage-toolbar span:last-child { color: var(--game-accent); }
+.play-aside { display: flex; flex-direction: column; align-items: stretch; gap: 16px; min-width: 0; padding: 17px 15px; border: 1px solid color-mix(in srgb, var(--game-accent) 24%, transparent); border-radius: 14px; background: rgba(5,8,9,.75); box-shadow: 0 0 30px var(--game-accent-soft), inset 0 0 25px rgba(255,255,255,.015); }
+.play-aside .menu { align-items: stretch; }
+.play-aside .menu .buttons-wrapper { flex-direction: column; align-items: stretch; }
+.play-aside .menu .buttons-wrapper button { width: 100%; }
+.play-aside .score-message { padding: 0 0 13px; border-bottom: 1px solid color-mix(in srgb, var(--game-accent) 20%, transparent); font-size: 12px; }
+.play-aside .score-message span { float: right; margin: -4px 0 0; color: var(--game-accent); font-size: 22px; text-shadow: 0 0 16px var(--game-accent-soft); }
+.play-aside .restart-button { background: var(--game-accent); box-shadow: 0 0 18px var(--game-accent-soft); }
+.play-aside .restart-button:hover { filter: brightness(1.13); }
+.how-to { padding-top: 15px; border-top: 1px solid color-mix(in srgb, var(--game-accent) 20%, transparent); }
+.how-to > span, .aside-kicker { color: var(--game-accent); font: 11px var(--font-mono); letter-spacing: .08em; }
+.how-to p { margin: 9px 0 0; color: #c1ccc2; font-size: 14px; line-height: 1.65; }
+.key-hint { white-space: nowrap; }
+.snake-page .play-aside { border-top: 2px solid var(--game-accent); }
+.tetris-page .play-aside { border-top: 2px solid var(--game-accent); }
+.puzzle-page .play-aside { border-top: 2px solid var(--game-accent); }
+.shoot-page .play-aside { border-top: 2px solid var(--game-accent); }
+
+@media (max-width: 900px) {
+  .play-page { padding: 20px 20px 32px; }
+  .play-shell { grid-template-columns: minmax(0,1fr) 220px; gap: 12px; margin-top: 20px; }
+  .play-header { grid-template-columns: 100px 1fr auto; gap: 12px; }
+  .key-hint { font-size: 10px; }
+}
+@media (max-width: 780px) { .play-shell { grid-template-columns: 1fr; } }
+@media (max-width: 680px) {
+  .play-page { padding: 10px 12px 26px; }
+  .play-header { grid-template-columns: 1fr; gap: 2px; padding: 4px 0 10px; }
+  .play-back { grid-column: 1; grid-row: 1; align-self: start; }
+  .play-brand { grid-column: 1; grid-row: 2; padding-bottom: 4px; }
+  .play-brand p { font-size: 10px; }
+  .play-brand h1 { font-size: 25px; }
+  .play-brand h1 span { font-size: 10px; }
+  .key-hint { grid-column: 1; grid-row: 3; flex-wrap: wrap; justify-content: start; max-width: none; white-space: normal; }
+  .key-hint kbd { min-width: 24px; height: 24px; font-size: 10px; }
+  .play-shell { grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+  .play-stage { padding: 10px; border-radius: 11px; }
+  .play-aside { padding: 14px; gap: 13px; }
+  .play-aside .menu { flex-direction: row; justify-content: space-between; align-items: center; gap: 10px; }
+  .play-aside .menu .buttons-wrapper { flex-direction: row; flex-wrap: wrap; justify-content: end; }
+  .play-aside .menu .buttons-wrapper button { width: auto; }
+  .play-aside .score-message { padding: 0; border: 0; }
+  .play-aside .score-message span { float: none; margin-left: 5px; font-size: 17px; }
+  .play-aside .how-to { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .play-back span { transition: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-.wall {
-  background-color: $wall-color;
-  border: 0.25vmin solid black;
-}
-
-@mixin button {
-  min-width: 100px;
-
-  font-size: 2vmin;
-  padding: 1vmin;
-  border-radius: 5px;
-  background: #d2a5f3;
-  color: #3e0a63;
-  border: none;
-  cursor: pointer;
-}
+// Landing page styles are global to keep the Angular component stylesheet budget small.
+@import './app/main/welcome/welcome.component.scss';

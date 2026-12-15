@@ -16,7 +16,7 @@ const UP_I: I = {
     { x: 6, y: 3 },
     { x: 6, y: 4 },
   ],
-  color: 'cyan',
+  color: '#31e8ff',
   name: 'I',
   nextRotation: 'RIGHT',
 };
@@ -31,7 +31,7 @@ const RIGHT_I: I = {
     { x: 6, y: 1 },
     { x: 7, y: 1 },
   ],
-  color: 'cyan',
+  color: '#31e8ff',
   name: 'I',
   nextRotation: 'UP',
 };

@@ -1,7 +1,7 @@
 <div class="settings-container">
-  <i class="fas fa-cog fa-2x gear-icon" (click)="showSettings = !showSettings"></i>
+  <button class="gear-icon" type="button" aria-label="Board settings" [attr.aria-expanded]="showSettings" [attr.aria-controls]="showSettings ? 'snake-settings' : null" (click)="showSettings = !showSettings">⚙</button>
   @if (showSettings) {
-    <ng-form [formGroup]="form" class="settings">
+    <form id="snake-settings" [formGroup]="form" class="settings" autocomplete="off" (submit)="$event.preventDefault()">
       <div class="input-wrapper">
         <label for="rows">Rows</label>
         <input class="form-input" type="number" id="rows" formControlName="rows"/>
@@ -10,6 +10,6 @@
         <label for="columns">Columns</label>
         <input class="form-input" type="number" id="columns" formControlName="columns"/>
       </div>
-    </ng-form>
+    </form>
   }
 </div>

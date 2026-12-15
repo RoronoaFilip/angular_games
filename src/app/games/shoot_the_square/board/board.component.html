@@ -1,11 +1,30 @@
-<div class="canvas-wrapper">
+<main class="play-page shoot-page">
+  <header class="play-header">
+    <a class="play-back" href="/" aria-label="Back to arcade"><span aria-hidden="true">←</span> ARCADE</a>
+    <div class="play-brand"><p>ARCADE / 04</p><h1>Neon Skies <span>Survival flight</span></h1></div>
+    <div class="key-hint">STEER <kbd>MOUSE</kbd> FIRE <kbd>HOLD</kbd> OR <kbd>SPACE</kbd></div>
+  </header>
 
-  <app-menu style="width: 100%" [isRow]="true" [scoreFontSize]="'4vmin'"></app-menu>
-
-  <canvas
-    #canvas
-    class="canvas"
-    width="1780" height="1000"
-    (click)="moveBall($event)"
-  ></canvas>
-</div>
+  <div class="play-shell shoot-shell">
+    <section class="play-stage shoot-stage" aria-label="Shooting arena">
+      <div class="stage-toolbar"><span>FLIGHT DECK / SECTOR 04</span><span>INBOUND CONTACTS</span></div>
+      <canvas #canvas class="canvas" width="1120" height="640" (pointermove)="movePlane($event)" (pointerdown)="startFiring($event)" (pointerup)="stopFiring()" (pointercancel)="stopFiring()" (keydown)="onCanvasKeyDown($event)" (keyup)="onCanvasKeyUp($event)" tabindex="0" role="application" aria-label="Pilot your plane with the pointer and shoot incoming asteroids and enemy aircraft"></canvas>
+      @if (isPaused$ | async) {
+        <div class="flight-overlay"><span>FLIGHT PAUSED</span><small>Resume from the panel</small></div>
+      }
+      @if (isGameOver$ | async) {
+        <div class="flight-overlay failed"><span>CRAFT LOST</span><small>{{ kills }} contacts cleared · {{ scoreValue }} points</small></div>
+      }
+    </section>
+    <aside class="play-aside">
+      <app-menu [isRow]="false"></app-menu>
+      <section class="flight-systems" aria-label="Flight status">
+        <div class="hull-row"><span>HULL</span><strong>{{ lives }} / 3</strong></div>
+        <div class="hull-pips" aria-hidden="true">@for (segment of hullSegments; track segment) { <i [class.spent]="segment > lives"></i> }</div>
+        <div class="flight-stats"><div><span>TAKEDOWNS</span><strong>{{ kills }}</strong></div><div><span>WAVE</span><strong>{{ wave }}</strong></div></div>
+      </section>
+      <div class="how-to"><span>FLIGHT CONTROLS</span><p>Move your pointer to steer. Hold the mouse button or Space to fire. Break up asteroids, down enemy fighters, and dodge their shots.</p></div>
+      <div class="threat-legend"><span><i class="rock-icon"></i> ASTEROID</span><span><i class="fighter-icon"></i> HOSTILE CRAFT</span><span><i class="shot-icon"></i> INCOMING FIRE</span></div>
+    </aside>
+  </div>
+</main>

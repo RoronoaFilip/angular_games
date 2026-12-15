@@ -14,7 +14,7 @@ export const O: O = {
     { x: 5, y: 2 },
     { x: 6, y: 2 },
   ],
-  color: 'yellow',
+  color: '#faff00',
   name: 'O',
   nextRotation: 'UP',
 }

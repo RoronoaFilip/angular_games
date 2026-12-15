@@ -1,10 +1,20 @@
-<div class="container">
+<main class="play-page snake-page">
+  <header class="play-header">
+    <a class="play-back" href="/" aria-label="Back to arcade"><span aria-hidden="true">←</span> ARCADE</a>
+    <div class="play-brand"><p>ARCADE / 01</p><h1>Snake <span>Classic mode</span></h1></div>
+    <div class="key-hint">MOVE WITH <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></div>
+  </header>
 
-  <app-snake-settings></app-snake-settings>
-
-  <app-menu></app-menu>
-
-  <app-snake-board></app-snake-board>
-
-  <app-mobile-controls class="controls"></app-mobile-controls>
-</div>
+  <div class="play-shell">
+    <section class="play-stage" aria-label="Snake playfield">
+      <div class="stage-toolbar"><span>PLAY FIELD</span><span>STAY ON THE MOVE</span></div>
+      <app-snake-board></app-snake-board>
+    </section>
+    <aside class="play-aside">
+      <app-menu></app-menu>
+      <app-snake-settings></app-snake-settings>
+      <div class="how-to"><span>HOW TO PLAY</span><p>Guide the snake to the fruit. Each bite makes you longer and faster. Watch the walls and your tail.</p></div>
+      <app-mobile-controls class="controls"></app-mobile-controls>
+    </aside>
+  </div>
+</main>

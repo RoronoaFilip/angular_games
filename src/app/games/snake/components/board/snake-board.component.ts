@@ -66,6 +66,24 @@ export class SnakeBoardComponent implements OnInit, OnDestroy {
     return this.boardGameUtils.isSnakeCollision(position, this.snake.snakeBody);
   }
 
+  isHead(position: Position): boolean {
+    return this.boardGameUtils.equal(position, this.snake.head);
+  }
+
+  isTail(position: Position): boolean {
+    const tail = this.snake.snakeBody[this.snake.snakeBody.length - 1];
+    return this.snake.snakeBody.length > 1 && this.boardGameUtils.equal(position, tail);
+  }
+
+  get headDirectionClass(): string {
+    const direction = this.snake.currentDirection;
+    if (direction.x < 0) return 'head-left';
+    if (direction.x > 0) return 'head-right';
+    if (direction.y < 0) return 'head-up';
+    if (direction.y > 0) return 'head-down';
+    return 'head-right';
+  }
+
   isWall(position: Position): boolean {
     return this.walls.some(wall => this.boardGameUtils.equal(position, wall.position));
   }

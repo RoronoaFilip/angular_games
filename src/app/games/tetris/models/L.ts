@@ -14,7 +14,7 @@ const UP_L: L = {
     { x: 5, y: 3 },
     { x: 6, y: 3 },
   ],
-  color: 'orange',
+  color: '#ff8a24',
   name: 'L',
   nextRotation: 'RIGHT',
 }
@@ -30,7 +30,7 @@ const RIGHT_L: L = {
     { x: 6, y: 1 },
     { x: 7, y: 1 },
   ],
-  color: 'orange',
+  color: '#ff8a24',
   name: 'L',
   nextRotation: 'DOWN',
 }
@@ -47,7 +47,7 @@ const DOWN_L: L = {
     { x: 6, y: 2 },
     { x: 6, y: 3 },
   ],
-  color: 'orange',
+  color: '#ff8a24',
   name: 'L',
   nextRotation: 'LEFT',
 
@@ -64,7 +64,7 @@ const LEFT_L: L = {
     { x: 7, y: 2 },
     { x: 7, y: 1 },
   ],
-  color: 'orange',
+  color: '#ff8a24',
   name: 'L',
   nextRotation: 'UP',
 }

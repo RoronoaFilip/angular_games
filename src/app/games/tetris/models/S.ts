@@ -14,7 +14,7 @@ export const UP_S: S = {
     { x: 5, y: 2 },
     { x: 6, y: 3 },
   ],
-  color: 'lime',
+  color: '#b7ff3c',
   name: 'S',
   nextRotation: 'RIGHT',
 };
@@ -30,7 +30,7 @@ export const RIGHT_S: S = {
     { x: 5, y: 2 },
     { x: 4, y: 2 },
   ],
-  color: 'lime',
+  color: '#b7ff3c',
   name: 'S',
   nextRotation: 'UP',
 };

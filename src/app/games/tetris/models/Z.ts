@@ -14,7 +14,7 @@ export const UP_Z: Z = {
     { x: 5, y: 2 },
     { x: 5, y: 3 },
   ],
-  color: 'red',
+  color: '#ff3864',
   name: 'Z',
   nextRotation: 'RIGHT',
 };
@@ -30,7 +30,7 @@ export const RIGHT_Z: Z = {
     { x: 5, y: 2 },
     { x: 6, y: 2 },
   ],
-  color: 'red',
+  color: '#ff3864',
   name: 'Z',
   nextRotation: 'UP',
 };

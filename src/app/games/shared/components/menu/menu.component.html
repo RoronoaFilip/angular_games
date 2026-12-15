@@ -2,10 +2,10 @@
   'menu': true,
   'flex-row': isRow,
 }">
-  <div class="score-message" #scoreElement>Your score: {{ score }}</div>
+  <div class="score-message" aria-live="polite">SCORE <span>{{ score }}</span></div>
 
   <div class="buttons-wrapper">
-    <button class="restart-button" (click)="backToMenu()">Back to Menu</button>
+      <button class="restart-button" (click)="backToMenu()">Arcade Home</button>
     @if (isGameOver$ | async) {
       <button class="restart-button" (click)="restart()">Restart Game</button>
     } @else {

@@ -1,8 +1,8 @@
-<div [ngClass]="{
+<button type="button" [attr.aria-label]="num ? 'Tile ' + num : 'Empty space'" [ngClass]="{
   'cell': true,
   'colored': !!num
 }">
   @if (num) {
     {{ num }}
   }
-</div>
+</button>

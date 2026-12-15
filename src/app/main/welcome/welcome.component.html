@@ -1,23 +1,56 @@
-<div class="wrapper">
-  <div class="container">
-    <h1 class="welcome-message">Welcome to filip.games</h1>
-    <p class="short-description">Here you can find some of my games</p>
+<main class="arcade-page" id="main">
+  <header class="topbar">
+    <a class="wordmark" href="/" aria-label="Filip Games home"><span class="mark">fg</span> filip.games</a>
+    <span class="topbar-note"><span class="status-dot"></span> SMALL GAMES, BIG BREAKS</span>
+    <a class="topbar-link" href="mailto:fkfilchev@gmail.com">Say hello <span aria-hidden="true">↗</span></a>
+  </header>
 
-    <h2 class="games-text">Games:</h2>
-    <ol class="games-list">
-      <li><a href="/games/snake" class="redirect-link">Snake</a></li>
-      <li><a href="/games/tetris" class="redirect-link">Tetris</a></li>
-      <li><a href="/games/arrange_puzzle" class="redirect-link">Arrange Puzzle</a></li>
-      <li><a href="/games/shoot_the_square" class="redirect-link">Shoot the Square</a></li>
-    </ol>
-  </div>
+  <section class="intro" aria-labelledby="page-title">
+    <div class="intro-copy">
+      <p class="eyebrow"><span>INDEPENDENT ARCADE</span><span>OPEN PLAY</span></p>
+      <h1 id="page-title">A little play<br><span>goes a long way.</span></h1>
+      <p class="intro-text">Four quick games, made for the space between everything else. Pick one and get straight to it.</p>
+      <a class="jump-link" href="#games">Explore the games <span aria-hidden="true">↓</span></a>
+    </div>
 
-  <div class="contact-info">
-    <p class="footer-text">Made by: Filip Filchev</p>
-    <ul class="contacts">
-      <li class="footer-link"><a href="mailto: fkfilchev@gmail.com" target="_blank">Email</a></li>
-      <li class="footer-link"><a href="https://github.com/RoronoaFilip" target="_blank">GitHub</a></li>
-      <li class="footer-link"><a href="https://www.linkedin.com/in/filip-filchev/" target="_blank">LinkedIn</a></li>
-    </ul>
-  </div>
-</div>
+    <div class="arcade-art" aria-label="A small arcade cabinet illustration" role="img">
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      <div class="art-spark spark-one">✳</div><div class="art-spark spark-two">✳</div>
+      <div class="cabinet">
+        <div class="cabinet-top"><span>FG / 01</span><span class="cabinet-led"></span></div>
+        <div class="cabinet-screen">
+          <div class="pixel pixel-a"></div><div class="pixel pixel-b"></div><div class="pixel pixel-c"></div>
+          <span class="screen-word">PLAY<br>ANYWAY</span>
+        </div>
+        <div class="cabinet-controls"><span class="stick"></span><span class="cabinet-button"></span><span class="cabinet-button small"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="games-section" id="games" aria-labelledby="games-title">
+    <div class="section-heading">
+      <div><p class="eyebrow">THE LINEUP <span>— 04 GAMES</span></p><h2 id="games-title">Choose your next<br>little obsession.</h2></div>
+      <p class="section-aside">No downloads. No sign-up.<br>Just you and the next move.</p>
+    </div>
+    <div class="games-grid">
+      <a href="/games/snake" class="game-card snake-card">
+        <div class="card-visual snake-visual" aria-hidden="true"><span class="snake-path"></span><span class="visual-food"></span><span class="visual-label">S</span></div>
+        <div class="card-meta"><span>01 / CLASSIC</span><span>ARCADE</span></div><div class="card-title"><h3>Snake</h3><span aria-hidden="true">↗</span></div><p>Keep moving. Don’t get in your own way.</p>
+      </a>
+      <a href="/games/tetris" class="game-card tetris-card">
+        <div class="card-visual tetris-visual" aria-hidden="true"><span class="block block-one"></span><span class="block block-two"></span><span class="block block-three"></span><span class="block block-four"></span><span class="visual-label">T</span></div>
+        <div class="card-meta"><span>02 / CLASSIC</span><span>PUZZLE</span></div><div class="card-title"><h3>Tetris</h3><span aria-hidden="true">↗</span></div><p>Make room. Then make a little more.</p>
+      </a>
+      <a href="/games/arrange_puzzle" class="game-card puzzle-card">
+        <div class="card-visual puzzle-visual" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span class="empty-cell"></span><span class="visual-label">03</span></div>
+        <div class="card-meta"><span>03 / LOGIC</span><span>PUZZLE</span></div><div class="card-title"><h3>Arrange Puzzle</h3><span aria-hidden="true">↗</span></div><p>Put the numbers back in their place.</p>
+      </a>
+      <a href="/games/neon_skies" class="game-card sky-card">
+        <div class="card-visual sky-visual" aria-hidden="true"><span class="player-ship-art"></span><span class="asteroid-art"></span><span class="hostile-art"></span><span class="laser-art"></span><span class="visual-label">04</span></div>
+        <div class="card-meta"><span>04 / SURVIVAL</span><span>SPACE SHOOTER</span></div><div class="card-title"><h3>Neon Skies</h3><span aria-hidden="true">↗</span></div><p>Pilot through the incoming fire.</p>
+      </a>
+    </div>
+  </section>
+
+  <footer class="site-footer"><span>MADE WITH CARE BY FILIP FILCHEV</span><div class="footer-links"><a href="https://github.com/RoronoaFilip" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/filip-filchev/" target="_blank" rel="noreferrer">LinkedIn ↗</a></div><span>© 2026 FILIP.GAMES</span></footer>
+</main>

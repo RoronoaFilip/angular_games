@@ -27,8 +27,12 @@ export const routes: Routes = [
         component: PuzzleBoardComponent,
       },
       {
-        path: 'shoot_the_square',
+        path: 'neon_skies',
         component: BoardComponent,
+      },
+      {
+        path: 'shoot_the_square',
+        redirectTo: 'neon_skies',
       },
       {
         path: '**',

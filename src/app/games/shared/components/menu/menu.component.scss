@@ -1,41 +1,12 @@
-@import '../../../../../styles';
+@use '../../../../../_mixins' as *;
 
-.menu {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  align-self: flex-start;
-  gap: 10px;
-
-  width: 100%;
-
-  &.flex-row {
-    flex-direction: row;
-    justify-content: center;
-    gap: 30px;
-  }
-}
-
-.buttons-wrapper {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-}
-
-.restart-button,
-.pause-button {
-  @include button;
-}
-
-.score-message {
-  font-size: 7vmin;
-  color: #d2a5f3;
-}
-
-.hint-message {
-  margin: 0.3em auto;
-  font-size: 3vmin;
-  color: #d2a5f3;
-}
+.menu { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.menu.flex-row { flex-direction: row; justify-content: space-between; gap: 20px; width: min(1120px, calc(100% - 40px)); }
+.buttons-wrapper { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.restart-button, .pause-button { @include button; }
+.pause-button { background: transparent; border-color: color-mix(in srgb, var(--game-accent, #b7ff3c) 36%, transparent); color: #eef4e8; }
+.pause-button:hover { background: color-mix(in srgb, var(--game-accent, #b7ff3c) 12%, transparent); }
+.score-message { color: var(--game-accent, #b7ff3c); font: 500 12px var(--font-mono); letter-spacing: .08em; }
+.score-message span { margin-left: 6px; color: #fff; font-size: 1.55em; font-variant-numeric: tabular-nums; }
+.hint-message { margin: 0; color: #a7b3a5; font-size: 12px; }
+@media (max-width: 600px) { .menu.flex-row { width: calc(100% - 28px); flex-direction: column; gap: 10px; }.buttons-wrapper { gap: 7px; }.restart-button, .pause-button { padding: 8px 12px; font-size: 12px; } }

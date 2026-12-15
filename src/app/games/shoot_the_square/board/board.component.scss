@@ -1,18 +1,24 @@
-.canvas-wrapper {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-
-  width: 100%;
-  height: 100vh;
-}
-
-.canvas {
-  border: 1px solid black;
-}
-
-.menu {
-  width: 76%;
-}
+.shoot-stage { position: relative; }
+.canvas { display: block; width: min(100%, 1120px); height: min(68vh, 640px); border: 1px solid rgba(255,113,56,.34); border-radius: 12px; background: #08090d; box-shadow: inset 0 0 55px rgba(255,113,56,.06), 0 0 32px rgba(255,113,56,.12); cursor: none; touch-action: none; }
+.canvas:focus-visible { outline-color: #ff9a68; }
+.flight-overlay { position: absolute; inset: 52px 15px 15px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; border: 1px solid rgba(255,113,56,.45); border-radius: 10px; background: rgba(5,6,9,.78); backdrop-filter: blur(5px); pointer-events: none; }
+.flight-overlay span { color: #ff9368; font: 400 clamp(30px, 7vw, 58px)/1 var(--font-display); letter-spacing: .04em; text-shadow: 0 0 22px rgba(255,113,56,.58); }
+.flight-overlay small { color: #e0c3b4; font: 13px var(--font-mono); }
+.flight-overlay.failed { border-color: rgba(255,63,159,.5); }.flight-overlay.failed span { color: #ff5dab; text-shadow: 0 0 22px rgba(255,63,159,.55); }
+.flight-systems { padding: 14px; border: 1px solid rgba(255,113,56,.2); border-radius: 9px; background: rgba(255,113,56,.045); }
+.hull-row { display: flex; align-items: center; justify-content: space-between; color: #dac3b8; font: 12px var(--font-mono); letter-spacing: .08em; }
+.hull-row strong { color: #fff; font-size: 15px; font-weight: 500; }
+.hull-pips { display: flex; gap: 6px; margin: 11px 0 14px; }
+.hull-pips i { display: block; width: 100%; height: 7px; border: 1px solid #ff7138; border-radius: 5px; background: #ff7138; box-shadow: 0 0 10px rgba(255,113,56,.6); }
+.hull-pips i.spent { border-color: #52342c; background: #201612; box-shadow: none; }
+.flight-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.flight-stats > div { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid rgba(255,113,56,.17); border-radius: 7px; background: rgba(0,0,0,.2); }
+.flight-stats span { color: #d7bcb0; font: 10px var(--font-mono); letter-spacing: .06em; }
+.flight-stats strong { color: #fff; font: 500 21px var(--font-mono); font-variant-numeric: tabular-nums; }
+.threat-legend { display: flex; flex-direction: column; gap: 11px; color: #d4c7c1; font: 11px var(--font-mono); letter-spacing: .04em; }
+.threat-legend span { display: flex; align-items: center; gap: 10px; }
+.threat-legend i { display: inline-block; flex: 0 0 auto; }
+.rock-icon { width: 13px; height: 13px; border: 1px solid #ff9b50; border-radius: 35% 45% 30% 42%; background: rgba(255,113,56,.3); box-shadow: 0 0 7px rgba(255,113,56,.6); transform: rotate(20deg); }
+.fighter-icon { width: 15px; height: 12px; background: #ff3f9f; clip-path: polygon(50% 100%, 0 15%, 36% 35%, 50% 0, 64% 35%, 100% 15%); filter: drop-shadow(0 0 4px #ff3f9f); }
+.shot-icon { width: 5px; height: 14px; margin: 0 5px; border-radius: 4px; background: #ff7138; box-shadow: 0 0 8px #ff7138; }
+@media (max-width: 600px) { .canvas { height: min(58vh, 480px); }.flight-overlay { inset: 45px 10px 10px; }.threat-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; font-size: 10px; }.threat-legend span:last-child { grid-column: 1 / -1; } }

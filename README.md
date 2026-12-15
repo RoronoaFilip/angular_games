@@ -1,10 +1,11 @@
 # Games
 This project represents a collection of small games utilizing rxjs and Angular
 
-Currently, the following games are available:
-- [ ] Tic Tac Toe
-- [x] Snake
-- [ ] Tetris
+The arcade currently includes:
+- Snake
+- Tetris
+- Arrange Puzzle
+- Neon Skies (pointer-guided space shooter)
 
 ## Development server
 

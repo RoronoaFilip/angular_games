@@ -1,7 +1,20 @@
-<div class="container">
-  <app-menu></app-menu>
-  <app-tetris-board></app-tetris-board>
+<main class="play-page tetris-page">
+  <header class="play-header">
+    <a class="play-back" href="/" aria-label="Back to arcade"><span aria-hidden="true">←</span> ARCADE</a>
+    <div class="play-brand"><p>ARCADE / 02</p><h1>Tetris <span>Stack mode</span></h1></div>
+    <div class="key-hint">MOVE <kbd>←</kbd><kbd>→</kbd> ROTATE <kbd>↑</kbd> DROP <kbd>SPACE</kbd></div>
+  </header>
 
-  <app-mobile-controls class="controls"></app-mobile-controls>
-</div>
+  <div class="play-shell">
+    <section class="play-stage" aria-label="Tetris playfield">
+      <div class="stage-toolbar"><span>STACK / 10 × 20</span><span>UP NEXT ↗</span></div>
+      <app-tetris-board></app-tetris-board>
+    </section>
+    <aside class="play-aside">
+      <app-menu></app-menu>
+      <div class="how-to"><span>MAKE YOUR MOVE</span><p>Slide pieces into place and complete a full row to clear it. The stack gets tighter as the game goes on.</p></div>
+      <app-mobile-controls class="controls"></app-mobile-controls>
+    </aside>
+  </div>
+</main>
 

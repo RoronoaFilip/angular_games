@@ -1,41 +1,40 @@
-<div class="puzzle-game">
+<main class="play-page puzzle-page">
+  <header class="play-header">
+    <a class="play-back" href="/" aria-label="Back to arcade"><span aria-hidden="true">←</span> ARCADE</a>
+    <div class="play-brand"><p>ARCADE / 03</p><h1>Arrange Puzzle <span>Number shuffle</span></h1></div>
+    <div class="key-hint">TAP A NEIGHBORING TILE TO SLIDE</div>
+  </header>
 
-  @if (!this.isWon) {
-    <div class="game-info">
-      <h1 class="title">Arrange the numbers in ascending order</h1>
-      <div class="moves">Number of moves: {{ this.moves | async }}</div>
-      <div class="timer">Time: {{ this.time }}</div>
-
-      @if (!isPlaying) {
-        <button class="start-button" (click)="this.start()">Start</button>
-      }
-    </div>
-  } @else {
-    <div class="game-over">
-      <h1 class="title">You Win</h1>
-      <div class="moves">Number of moves: {{ this.moves | async }}</div>
-      <div class="timer">Time: {{ this.time }}</div>
-      <button class="restart-button" (click)="this.restart()">Restart</button>
-    </div>
-  }
-
-  <div [ngClass]="{
-    'board-wrapper': true,
-    'locked': !this.isPlaying
-  }">
-    @for (col of array(0, this.numbersService.numbers.length - 1); track col) {
-      <div class="row">
-        @for (row of array(0, this.numbersService.numbers[0].length - 1); track row) {
-          <app-puzzle-cell
-            [num]="this.numbersService.numbers[col][row]"
-            [x]="col"
-            [y]="row"
-            appCellMove
-          >
-          </app-puzzle-cell>
+  <div class="play-shell">
+    <section class="play-stage puzzle-stage" aria-label="Number puzzle board">
+      <div class="stage-toolbar"><span>THE BOARD</span><span>3 × 3 / SLIDING PUZZLE</span></div>
+      <div [ngClass]="{ 'board-wrapper': true, 'locked': !this.isPlaying }">
+        @for (col of array(0, this.numbersService.numbers.length - 1); track col) {
+          <div class="row">
+            @for (row of array(0, this.numbersService.numbers[0].length - 1); track row) {
+              <app-puzzle-cell [num]="this.numbersService.numbers[col][row]" [x]="col" [y]="row" appCellMove></app-puzzle-cell>
+            }
+          </div>
         }
       </div>
-    }
-  </div>
+    </section>
 
-</div>
+    <aside class="play-aside">
+      @if (!this.isWon) {
+        <div class="game-info">
+          <span class="aside-kicker">YOUR RUN</span>
+          <h2 class="title">Put the numbers in order.</h2>
+          <div class="puzzle-stats"><div><span>MOVES</span><strong>{{ this.moves | async }}</strong></div><div><span>TIME</span><strong>{{ this.time || '0:00' }}</strong></div></div>
+          @if (!isPlaying) { <button class="start-button" (click)="this.start()">Start puzzle <span aria-hidden="true">→</span></button> }
+        </div>
+      } @else {
+        <div class="game-over">
+          <span class="aside-kicker">PUZZLE COMPLETE</span><h2 class="title">Nicely untangled.</h2>
+          <div class="puzzle-stats"><div><span>MOVES</span><strong>{{ this.moves | async }}</strong></div><div><span>TIME</span><strong>{{ this.time }}</strong></div></div>
+          <button class="restart-button" (click)="this.restart()">Play again <span aria-hidden="true">↻</span></button>
+        </div>
+      }
+      <div class="how-to"><span>THE RULE</span><p>Only tiles beside the empty space can move. Find a path, then line up the numbers from 1 to 8.</p></div>
+    </aside>
+  </div>
+</main>

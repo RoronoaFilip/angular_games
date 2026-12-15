@@ -13,7 +13,7 @@ const UP_T: T = {
     { x: 7, y: 2 },
     { x: 6, y: 1 },
   ],
-  color: 'purple',
+  color: '#ff3f9f',
   name: 'T',
   nextRotation: 'RIGHT',
 };
@@ -30,7 +30,7 @@ const RIGHT_T: T = {
     { x: 5, y: 3 },
     { x: 6, y: 2 },
   ],
-  color: 'purple',
+  color: '#ff3f9f',
   name: 'T',
   nextRotation: 'DOWN',
 };
@@ -46,7 +46,7 @@ const DOWN_T: T = {
     { x: 7, y: 1 },
     { x: 6, y: 2 },
   ],
-  color: 'purple',
+  color: '#ff3f9f',
   name: 'T',
   nextRotation: 'LEFT',
 };
@@ -63,7 +63,7 @@ const LEFT_T: T = {
     { x: 6, y: 3 },
     { x: 5, y: 2 },
   ],
-  color: 'purple',
+  color: '#ff3f9f',
   name: 'T',
   nextRotation: 'UP',
 };

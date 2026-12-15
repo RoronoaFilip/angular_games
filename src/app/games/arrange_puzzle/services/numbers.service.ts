@@ -27,22 +27,29 @@ export class NumbersService {
   }
 
   canMoveLeft(x: number, y: number): boolean {
-    return !this.numbers[x][y - 1] && y - 1 >= 0;
+    return y > 0 && this.numbers[x][y - 1] === 0;
   }
 
   canMoveRight(x: number, y: number): boolean {
-    return !this.numbers[x][y + 1] && y + 1 < this.numbers[x].length;
+    return y + 1 < this.numbers[x].length && this.numbers[x][y + 1] === 0;
   }
 
   canMoveUp(x: number, y: number): boolean {
-    return !this.numbers[x - 1][y] && x - 1 >= 0;
+    return x > 0 && this.numbers[x - 1][y] === 0;
   }
 
   canMoveDown(x: number, y: number): boolean {
-    return !this.numbers[x + 1][y] && x + 1 < this.numbers.length;
+    return x + 1 < this.numbers.length && this.numbers[x + 1][y] === 0;
   }
 
   move(x: number, y: number, move: Move) {
+    const isLegalMove = move === 'LEFT' ? this.canMoveLeft(x, y)
+      : move === 'RIGHT' ? this.canMoveRight(x, y)
+        : move === 'UP' ? this.canMoveUp(x, y)
+          : this.canMoveDown(x, y);
+
+    if (!isLegalMove) return;
+
     switch (move) {
       case 'LEFT':
         this.swap(x, y, x, y - 1);
@@ -84,12 +91,23 @@ export class NumbersService {
   }
 
   private shuffleNumbers(): void {
-    for (let i = 0; i < this.numbers.length; i++) {
-      for (let j = 0; j < this.numbers[i].length; j++) {
-        this.numbers[i] = this.numbers[i].sort(() => Math.random() - 0.5);
-      }
-    }
+    const height = this.numbers.length;
+    const width = this.numbers[0]?.length ?? 0;
+    if (!height || !width) return;
 
-    this.numbers = this.numbers.sort(() => Math.random() - 0.5);
+    // Shuffle by making legal moves from the solved board, so every board is solvable.
+    let empty = { x: height - 1, y: width - 1 };
+    let previous = '';
+    for (let step = 0; step < 120; step++) {
+      const options = [
+        { x: empty.x - 1, y: empty.y }, { x: empty.x + 1, y: empty.y },
+        { x: empty.x, y: empty.y - 1 }, { x: empty.x, y: empty.y + 1 },
+      ].filter(({ x, y }) => x >= 0 && x < height && y >= 0 && y < width)
+        .filter(({ x, y }) => `${x},${y}` !== previous);
+      const target = options[Math.floor(Math.random() * options.length)];
+      this.swap(empty.x, empty.y, target.x, target.y);
+      previous = `${empty.x},${empty.y}`;
+      empty = target;
+    }
   }
 }

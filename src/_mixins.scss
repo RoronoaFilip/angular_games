@@ -1,0 +1,15 @@
+@mixin button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 8px;
+  background: #c7ef4b;
+  color: #17231d;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease;
+
+  &:hover { transform: translateY(-2px); background: #d5f777; box-shadow: 0 8px 22px rgba(0,0,0,.2); }
+  &:active { transform: translateY(0); }
+}

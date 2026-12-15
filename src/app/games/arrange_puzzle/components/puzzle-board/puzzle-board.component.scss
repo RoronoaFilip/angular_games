@@ -1,72 +1,16 @@
-@import "../../../../../styles";
+@use '../../../../../_mixins' as *;
 
-.puzzle-game {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-
-  margin: 0;
-  width: 100%;
-  height: 100vh;
-
-  max-width: 100%;
-  min-height: 70vh;
-
-  background: #c390ed;
-}
-
-.board-wrapper {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-
-  width: 100%;
-  margin-top: 10px;
-}
-
-.game-info {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-
-  width: 100%;
-  margin-bottom: 10px;
-
-  h1 {
-    text-align: center;
-  }
-}
-
-.start-button,
-.restart-button {
-  @include button;
-
-  min-width: 100px;
-  font-size: 20px;
-}
-
-.locked {
-  cursor: not-allowed;
-  opacity: 30%;
-  pointer-events: none;
-}
-
-.row {
-  display: flex;
-}
-
-.title {
-  margin: 0.3em auto;
-  color: #8e0de4;
-  text-align: center;
-}
-
-.timer,
-.moves {
-  margin: 0.3em auto;
-  font-size: 20px;
-  color: #ffffff;
-}
+.puzzle-stage { display: grid; place-items: center; min-height: 440px; }
+.board-wrapper { display: flex; flex-direction: column; gap: 7px; padding: 11px; border: 1px solid rgba(255,75,216,.27); border-radius: 13px; background: rgba(7,4,9,.78); box-shadow: 0 0 35px rgba(255,75,216,.12), inset 0 0 28px rgba(255,75,216,.035); }
+.board-wrapper.locked { opacity: .46; pointer-events: none; filter: saturate(.55); }
+.row { display: flex; gap: 7px; }
+.game-info, .game-over { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.title { margin: 0; color: #f2f5ee; font-size: 30px; line-height: 1.08; letter-spacing: -.06em; text-wrap: balance; }
+.puzzle-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.puzzle-stats > div { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid rgba(255,75,216,.2); border-radius: 8px; background: rgba(255,75,216,.045); }
+.puzzle-stats span { color: #d3bfd0; font: 11px var(--font-mono); letter-spacing: .08em; }
+.puzzle-stats strong { color: #fff; font: 600 22px var(--font-mono); font-variant-numeric: tabular-nums; text-shadow: 0 0 13px rgba(255,75,216,.5); }
+.start-button, .restart-button { @include button; display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.start-button { background: #ff4bd8; box-shadow: 0 0 18px rgba(255,75,216,.25); }
+.start-button:hover, .restart-button:hover { background: #ff81e4; }
+@media (max-width: 680px) { .puzzle-stage { min-height: 0; padding: 15px 6px; }.title { font-size: 25px; }.game-info, .game-over { gap: 10px; }.puzzle-stats > div { padding: 9px; gap: 5px; }.puzzle-stats strong { font-size: 18px; } }
