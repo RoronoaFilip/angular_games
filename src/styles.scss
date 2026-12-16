@@ -125,3 +125,14 @@ button { font: inherit; }
 
 // Landing page styles are global to keep the Angular component stylesheet budget small.
 @import './app/main/welcome/welcome.component.scss';
+
+/* Neon Skies campaign (global so it applies in full screen) */
+.sky-btn { padding: 8px 12px; border: 1px solid #ff7138; border-radius: 7px; background: #1b1210; color: #fff; font: 12px var(--font-mono); cursor: pointer; }
+.shoot-stage .flight-overlay.sky-menu { pointer-events: auto; overflow: auto; gap: 14px; color: #fff; }
+.sky-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 640px; }
+.sky-cards .sky-btn { max-width: 190px; }
+.shoot-stage:fullscreen { padding: 0; background: #07090e; }
+.shoot-stage:fullscreen .canvas { width: 100vw; height: 100vh; border: 0; border-radius: 0; }
+.shoot-stage:fullscreen .stage-toolbar { position: absolute; top: 8px; right: 8px; z-index: 2; }
+.shoot-stage:fullscreen .flight-overlay { inset: 48px 15px 15px; }
+.shoot-stage .flight-overlay.sky-menu { justify-content: safe center; } .sky-cards .sky-btn { width: 170px; }

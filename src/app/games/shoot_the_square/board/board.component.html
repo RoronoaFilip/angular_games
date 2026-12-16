@@ -1,33 +1,79 @@
 <main class="play-page shoot-page">
   <header class="play-header">
     <a class="play-back" href="/" aria-label="Back to arcade"><span aria-hidden="true">←</span> ARCADE</a>
-    <div class="play-brand"><p>ARCADE / 04</p><h1>Neon Skies <span>Survival flight</span></h1></div>
-    <div class="key-hint">STEER <kbd>MOUSE</kbd> FIRE <kbd>HOLD</kbd> OR <kbd>SPACE</kbd></div>
+    <div class="play-brand"><p>ARCADE / 04</p><h1>Neon Skies <span>Campaign</span></h1></div>
+    <div class="key-hint">FIRE <kbd>HOLD</kbd> / <kbd>SPACE</kbd> ABILITIES <kbd>1-9</kbd> PAUSE <kbd>P</kbd></div>
   </header>
 
   <div class="play-shell shoot-shell">
-    <section class="play-stage shoot-stage" aria-label="Shooting arena">
-      <div class="stage-toolbar"><span>FLIGHT DECK / SECTOR 04</span><span>INBOUND CONTACTS</span></div>
-      <canvas #canvas class="canvas" width="1120" height="640" (pointermove)="movePlane($event)" (pointerdown)="startFiring($event)" (pointerup)="stopFiring()" (pointercancel)="stopFiring()" (keydown)="onCanvasKeyDown($event)" (keyup)="onCanvasKeyUp($event)" tabindex="0" role="application" aria-label="Pilot your plane with the pointer and shoot incoming asteroids and enemy aircraft"></canvas>
-      @if (isPaused$ | async) {
-        <div class="flight-overlay"><span>FLIGHT PAUSED</span><small>Resume from the panel</small></div>
-      }
+    <section #stage class="play-stage shoot-stage" aria-label="Shooting arena">
+      <div class="stage-toolbar">
+        <button type="button" class="sky-btn" (click)="settingsOpen = !settingsOpen; arsenal = false; rebinding = null">SETTINGS</button>
+        <button type="button" class="sky-btn" (click)="arsenal = !arsenal; settingsOpen = arsenal">ARSENAL</button>
+        <button type="button" class="sky-btn" (click)="toggleFullscreen()">FULL SCREEN</button>
+      </div>
+      <canvas #canvas class="canvas" tabindex="0" role="application" aria-label="Pilot your plane with the pointer"
+        (pointermove)="movePlane($event)" (pointerdown)="startFiring($event)" (pointerup)="stopFiring()" (pointercancel)="stopFiring()"
+        (contextmenu)="$event.preventDefault()" (keydown)="fireKey($event, true)" (keyup)="fireKey($event, false)"></canvas>
+
       @if (isGameOver$ | async) {
-        <div class="flight-overlay failed"><span>CRAFT LOST</span><small>{{ kills }} contacts cleared · {{ scoreValue }} points</small></div>
+        <div class="flight-overlay failed sky-menu"><span>CRAFT LOST</span><small>Level {{ level + 1 }} · {{ scoreValue }} points</small>
+          <button type="button" class="sky-btn" (click)="restart()">RESTART</button></div>
+      } @else if (settingsOpen && arsenal) {
+        <div class="flight-overlay sky-menu">
+          <button type="button" class="sky-btn" (click)="arsenal = false; settingsOpen = false">CLOSE</button>
+          <small>ABILITIES</small>
+          <div class="sky-cards">
+            @for (a of abilities; track a.name; let i = $index) {
+              <div class="sky-btn">{{ icons[a.name] }} {{ a.name }}<app-preview [id]="a.name" />{{ a.cd }}s cooldown · {{ i < unlocked ? 'key ' + keys[i] : 'locked' }}</div>
+            }
+          </div>
+          <small>UPGRADES</small>
+          <div class="sky-cards">
+            @for (p of perkList; track p.id) {
+              <div class="sky-btn">{{ icons[p.id] }} {{ p.name }}<app-preview [id]="p.id" />{{ p.text }}</div>
+            }
+          </div>
+        </div>
+      } @else if (settingsOpen) {
+        <div class="flight-overlay sky-menu">
+          <label>VOLUME <input type="range" min="0" max="1" step="0.05" [value]="audio.volume" (input)="setVolume($event)"></label>
+          <label><input type="checkbox" [checked]="shakeOn" (change)="shakeOn = !shakeOn"> SCREEN SHAKE</label>
+          <small>Click an ability, then press its new key</small>
+          <div class="sky-cards">
+            @for (ability of abilities; track ability.name; let i = $index) {
+              <button type="button" class="sky-btn" (click)="rebinding = i">{{ icons[ability.name] }} {{ ability.name }} [{{ rebinding === i ? '…' : keys[i] }}]</button>
+            }
+          </div>
+          <button type="button" class="sky-btn" (click)="settingsOpen = false; rebinding = null">CLOSE</button>
+        </div>
+      } @else if (isPaused$ | async) {
+        <div class="flight-overlay"><span>PAUSED</span><small>Press P to resume</small></div>
+      } @else if (phase === 'pick') {
+        <div class="flight-overlay sky-menu"><span>LEVEL CLEAR</span>
+          <div class="sky-btn">NEW: {{ icons[abilities[level].name] }} {{ abilities[level].name }} [{{ keys[level] }}]<app-preview [id]="abilities[level].name" />{{ abilities[level].cd }}s cooldown</div>
+          <small>Choose one upgrade</small>
+          <div class="sky-cards">
+            @for (offer of offers; track offer.id) {
+              <button type="button" class="sky-btn" (click)="pick(offer.id)"><strong>{{ icons[offer.id] }} {{ offer.name }}</strong><app-preview [id]="offer.id" />{{ offer.text }}<br><em>{{ fusionHint(offer.id) }}</em></button>
+            }
+          </div>
+          <small>Next: {{ levels[level + 1][0] }} · new enemy: {{ levels[level + 1][3] }}</small>
+        </div>
+      } @else if (phase === 'won') {
+        <div class="flight-overlay sky-menu"><span>SKIES CLEARED</span><small>{{ scoreValue }} points</small>
+          <button type="button" class="sky-btn" (click)="restart()">PLAY AGAIN</button></div>
       }
     </section>
     <aside class="play-aside">
       <app-menu [isRow]="false"></app-menu>
-      <section class="flight-systems" aria-label="Flight status">
-        <div class="hull-row"><span>HULL</span><strong>{{ lives }} / 3</strong></div>
-        <div class="hull-pips" aria-hidden="true">@for (segment of hullSegments; track segment) { <i [class.spent]="segment > lives"></i> }</div>
-        <div class="flight-stats"><div><span>TAKEDOWNS</span><strong>{{ kills }}</strong></div><div><span>WAVE</span><strong>{{ wave }}</strong></div></div>
-        <div class="flight-system"><span>WEAPON SYSTEM</span><strong>{{ weaponLabel }}</strong></div>
-        <div class="flight-system"><span>DEFLECTOR</span><strong>{{ shieldActive ? 'CHARGED' : 'OFFLINE' }}</strong></div>
-        <button class="audio-toggle" type="button" [attr.aria-pressed]="soundEnabled" (click)="toggleSound()">SOUND EFFECTS <strong>{{ soundEnabled ? 'ON' : 'OFF' }}</strong></button>
-      </section>
-      <div class="how-to"><span>FLIGHT CONTROLS</span><p>Move your pointer to steer. Hold the mouse button or Space to fire. Collect supply drops, break up asteroids, and dodge hostile fire. Command ships arrive every third wave.</p></div>
-      <div class="threat-legend"><span><i class="rock-icon"></i> ASTEROID</span><span><i class="fighter-icon"></i> HOSTILE CRAFT</span><span><i class="shot-icon"></i> INCOMING FIRE</span><span><i class="drop-icon"></i> SUPPLY DROP</span></div>
+      <div class="how-to"><span>LOADOUT</span>
+        @for (item of perkList; track item.id) {
+          @if (perk(item.id)) { <p>{{ icons[item.id] }} {{ item.name }} ×{{ perk(item.id) }}</p> }
+        } 
+        @for (name of fusionNames; track name) { <p>★ {{ name }}</p> }
+        <p>Clear each sector, beat its boss, keep your upgrades. Hull refills every level; green drops heal.</p>
+      </div>
     </aside>
   </div>
 </main>

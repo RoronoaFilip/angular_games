@@ -13,6 +13,7 @@ interface Tone {
 @Injectable({ providedIn: 'root' })
 export class SpaceAudioService {
   enabled = true;
+  volume = 0.5;
   private context: AudioContext | null = null;
   private lastFireAt = 0;
   private lastHitAt = 0;
@@ -32,7 +33,7 @@ export class SpaceAudioService {
   play(sound: SpaceSound): void {
     if (!this.enabled) return;
     this.prime();
-    if (!this.context) return;
+    if (!this.context || this.volume <= 0) return;
 
     const now = this.context.currentTime;
     if (sound === 'fire' && now - this.lastFireAt < 0.09) return;
@@ -76,7 +77,7 @@ export class SpaceAudioService {
     oscillator.frequency.setValueAtTime(tone.frequency, startAt);
     oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, tone.endFrequency), startAt + tone.duration);
     gain.gain.setValueAtTime(.0001, startAt);
-    gain.gain.linearRampToValueAtTime(tone.volume, startAt + .012);
+    gain.gain.linearRampToValueAtTime(tone.volume * this.volume * 2, startAt + .012);
     gain.gain.exponentialRampToValueAtTime(.0001, startAt + tone.duration);
     oscillator.connect(gain);
     gain.connect(context.destination);
